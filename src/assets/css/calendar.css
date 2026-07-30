@@ -1,0 +1,61 @@
+/* calendar.css — สไตล์มุมมองปฏิทินกำลังพล + สไตล์สำหรับสั่งพิมพ์ A4 แนวนอน */
+.pcal { font-family: inherit; color: #1a2332; }
+.pcal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.pcal-title { font-size: 18px; font-weight: 700; flex: 1; text-align: center; }
+.pcal-nav, .pcal-today {
+  border: 1px solid #cfd8dc; background: #fff; border-radius: 8px;
+  padding: 4px 12px; cursor: pointer; font-size: 15px; line-height: 1;
+}
+.pcal-nav:hover, .pcal-today:hover { background: #eceff1; }
+
+.pcal-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pcal-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid #e0e0e0; background: #fafafa; border-radius: 999px;
+  padding: 3px 10px; cursor: pointer; font-size: 13px;
+}
+.pcal-chip.on { border-color: #1a2332; background: #eceff1; font-weight: 700; }
+.pcal-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.pcal-warn {
+  background: #fff8e1; border: 1px solid #ffe082; color: #8d6e00;
+  border-radius: 8px; padding: 6px 10px; font-size: 13px; margin-bottom: 8px;
+}
+
+.pcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.pcal-dow { text-align: center; font-weight: 700; font-size: 13px; color: #607d8b; padding: 4px 0; }
+.pcal-cell {
+  min-height: 84px; border: 1px solid #eceff1; border-radius: 8px;
+  padding: 4px 6px; background: #fff; position: relative;
+}
+.pcal-cell.pad { background: transparent; border: none; }
+.pcal-cell.weekend { background: #f5f7fa; }
+.pcal-cell.holiday { background: #fdecea; }
+.pcal-cell.today { outline: 2px solid #1565c0; }
+.pcal-cell.has { cursor: pointer; }
+.pcal-cell.has:hover { background: #f0f7ff; }
+.pcal-daynum { font-size: 13px; font-weight: 700; color: #37474f; }
+.pcal-count { font-size: 12px; color: #2e7d32; margin-top: 2px; }
+.pcal-count.high { color: #c62828; font-weight: 700; }
+.pcal-dots { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 3px; }
+.pcal-mini { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.pcal-panel {
+  margin-top: 14px; border: 1px solid #eceff1; border-radius: 10px;
+  padding: 10px 12px; background: #fff;
+}
+.pcal-panel-head { font-weight: 700; margin-bottom: 8px; }
+.pcal-empty { color: #90a4ae; font-size: 14px; }
+.pcal-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pcal-table th, .pcal-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f0f0f0; }
+.pcal-table th { color: #607d8b; font-weight: 700; }
+
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body * { visibility: hidden; }
+  .pcal, .pcal * { visibility: visible; }
+  .pcal { position: absolute; left: 0; top: 0; width: 100%; }
+  .pcal-nav, .pcal-today, .pcal-legend { display: none; }
+  .pcal-cell { min-height: 70px; break-inside: avoid; }
+  .pcal-cell.has:hover { background: #fff; }
+}
