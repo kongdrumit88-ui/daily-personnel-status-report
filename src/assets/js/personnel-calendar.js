@@ -114,15 +114,124 @@
     return e;
   }
 
+  // สร้างดัชนีวันที่ + จำนวนกำลังพลรวม ครั้งเดียว แล้วแชร์ให้ทั้งมุมมองรายเดือนและรายวัน
+  function build(raw, holidays) {
+    var holiSet = toSet(holidays);
+    var built = buildIndex(raw, holiSet);
+    return { index: built.index, mismatch: built.mismatch, expanded: built.expanded, total: staffCount(raw), holiSet: holiSet };
+  }
+
+  // วาดแผงรายละเอียดของวันเดียว (ใช้ร่วมกันระหว่างมุมมองรายเดือนและแท็บรายวัน)
+  function renderDayPanel(panel, built, d, active) {
+    panel.innerHTML = '';
+    var k = ymd(d);
+    var list = built.index[k] || [];
+    var keys = Object.keys(active);
+    if (keys.length) list = list.filter(function (x) { return active[x.type]; });
+    var hd = el('div', 'pcal-panel-head',
+      'วัน' + DN[d.getDay()].replace('.', '') + 'ที่ ' + d.getDate() + ' ' + MN[d.getMonth()] + ' ' + (d.getFullYear() + 543) +
+      ' · ลา/ไม่อยู่ ' + list.length + ' นาย · คงเหลือ ' + (built.total - list.length) + '/' + built.total);
+    panel.appendChild(hd);
+    if (!list.length) { panel.appendChild(el('div', 'pcal-empty', 'ไม่มีรายการลาในวันนี้')); return; }
+    var tbl = el('table', 'pcal-table');
+    var thead = el('tr');
+    ['ชื่อ', 'ประเภท', 'ช่วงลา'].forEach(function (h) { thead.appendChild(el('th', null, h)); });
+    tbl.appendChild(thead);
+    list.forEach(function (x) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, x.name));
+      var td = el('td'); var dot = el('span', 'pcal-dot'); dot.style.background = colorOf(x.type);
+      td.appendChild(dot); td.appendChild(document.createTextNode(x.type)); tr.appendChild(td);
+      tr.appendChild(el('td', null, x.from === x.to ? x.from : x.from + ' – ' + x.to));
+      tbl.appendChild(tr);
+    });
+    panel.appendChild(tbl);
+  }
+
+  // สร้าง legend คำอธิบายสี ที่คลิกเพื่อกรองประเภทได้ (ใช้ร่วมกันทั้งสองมุมมอง)
+  function renderLegend(active, onChange) {
+    var legend = el('div', 'pcal-legend');
+    Object.keys(TYPES).forEach(function (t) {
+      var chip = el('button', 'pcal-chip' + (active[t] ? ' on' : ''));
+      var dot = el('span', 'pcal-dot'); dot.style.background = colorOf(t);
+      chip.appendChild(dot); chip.appendChild(document.createTextNode(t));
+      chip.onclick = function () { if (active[t]) delete active[t]; else active[t] = true; onChange(); };
+      legend.appendChild(chip);
+    });
+    return legend;
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function icsDateStr(d) { return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+  function escapeICS(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+
+  // สร้างไฟล์ .ics แบบ all-day event ต่อการลาหนึ่งรายการ (DTEND เป็นวันถัดจากวันสุดท้าย ตามสเปก iCalendar)
+  function buildICS(raw) {
+    var rows = (raw.data || []).slice(1);
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RTAF Telephone Division//Personnel Leave Calendar//TH', 'CALSCALE:GREGORIAN'];
+    var now = new Date();
+    var stamp = icsDateStr(now) + 'T' + pad2(now.getUTCHours()) + pad2(now.getUTCMinutes()) + pad2(now.getUTCSeconds()) + 'Z';
+    rows.forEach(function (r, i) {
+      var name = stripRank(r[1]);
+      var type = r[3];
+      var s = parseBE(r[4]);
+      var e = parseBE(r[5]) || s;
+      if (!name || !s) return;
+      var endExclusive = new Date(e.getFullYear(), e.getMonth(), e.getDate() + 1);
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:leave-' + (i + 1) + '-' + icsDateStr(s) + '@rtaf-telephone-division');
+      lines.push('DTSTAMP:' + stamp);
+      lines.push('DTSTART;VALUE=DATE:' + icsDateStr(s));
+      lines.push('DTEND;VALUE=DATE:' + icsDateStr(endExclusive));
+      lines.push('SUMMARY:' + escapeICS(name + ' - ' + type));
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
+  }
+
+  function downloadICS(raw, filename) {
+    var blob = new Blob([buildICS(raw)], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = el('a'); a.href = url; a.download = filename || 'personnel-leave.ics';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
   function PersonnelCalendar() {}
+
+  PersonnelCalendar.build = build;
+  PersonnelCalendar.buildICS = buildICS;
+  PersonnelCalendar.downloadICS = downloadICS;
+
+  // มุมมองรายวันแบบเดี่ยว ไม่มีตัวเลือกเดือน/วันในตัวเอง — ควบคุมวันที่จากภายนอกด้วย setDate()
+  PersonnelCalendar.mountDay = function (opts) {
+    var mount = typeof opts.mount === 'string' ? document.querySelector(opts.mount) : opts.mount;
+    if (!mount) throw new Error('PersonnelCalendar.mountDay: ไม่พบ mount element');
+    var built = opts.built || build(opts.raw, opts.holidays);
+    var active = {};
+    var current = opts.date || new Date();
+
+    var root = el('div', 'pcal');
+    mount.innerHTML = ''; mount.appendChild(root);
+
+    function render() {
+      root.innerHTML = '';
+      root.appendChild(renderLegend(active, render));
+      var panel = el('div', 'pcal-panel');
+      root.appendChild(panel);
+      renderDayPanel(panel, built, current, active);
+    }
+    render();
+    return { setDate: function (d) { current = d; render(); }, built: built };
+  };
 
   PersonnelCalendar.init = function (opts) {
     var mount = typeof opts.mount === 'string' ? document.querySelector(opts.mount) : opts.mount;
     if (!mount) throw new Error('PersonnelCalendar: ไม่พบ mount element');
     var raw = opts.raw;
-    var holiSet = toSet(opts.holidays);
-    var built = buildIndex(raw, holiSet);
-    var total = staffCount(raw);
+    var built = opts.built || build(raw, opts.holidays);
+    var total = built.total;
     var active = {};                 // ตัวกรองประเภทที่เปิดอยู่ (ว่าง = แสดงทั้งหมด)
     var today = parseToday(opts.today);
     var view = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -153,15 +262,7 @@
       root.appendChild(head);
 
       // ---- คำอธิบายสี (คลิกเพื่อกรอง) ----
-      var legend = el('div', 'pcal-legend');
-      Object.keys(TYPES).forEach(function (t) {
-        var chip = el('button', 'pcal-chip' + (active[t] ? ' on' : ''));
-        var dot = el('span', 'pcal-dot'); dot.style.background = colorOf(t);
-        chip.appendChild(dot); chip.appendChild(document.createTextNode(t));
-        chip.onclick = function () { if (active[t]) delete active[t]; else active[t] = true; render(); };
-        legend.appendChild(chip);
-      });
-      root.appendChild(legend);
+      root.appendChild(renderLegend(active, render));
 
       // ---- คำเตือนข้อมูลไม่สอดคล้อง ----
       if (built.mismatch.length) {
@@ -181,7 +282,7 @@
         var k = ymd(d);
         var cell = el('div', 'pcal-cell');
         if (isWeekend(d)) cell.classList.add('weekend');
-        if (holiSet[k]) cell.classList.add('holiday');
+        if (built.holiSet[k]) cell.classList.add('holiday');
         if (k === ymd(today)) cell.classList.add('today');
         cell.appendChild(el('div', 'pcal-daynum', String(day)));
         var list = entriesFor(k);
@@ -213,26 +314,7 @@
     function showDay(k, d) {
       var panel = root.querySelector('#pcal-panel');
       if (!panel) return;
-      panel.innerHTML = '';
-      var list = entriesFor(k);
-      var hd = el('div', 'pcal-panel-head',
-        'วัน' + DN[d.getDay()].replace('.', '') + 'ที่ ' + d.getDate() + ' ' + MN[d.getMonth()] + ' ' + (d.getFullYear() + 543) +
-        ' · ลา/ไม่อยู่ ' + list.length + ' นาย · คงเหลือ ' + (total - list.length) + '/' + total);
-      panel.appendChild(hd);
-      if (!list.length) { panel.appendChild(el('div', 'pcal-empty', 'ไม่มีรายการลาในวันนี้')); return; }
-      var tbl = el('table', 'pcal-table');
-      var thead = el('tr');
-      ['ชื่อ', 'ประเภท', 'ช่วงลา'].forEach(function (h) { thead.appendChild(el('th', null, h)); });
-      tbl.appendChild(thead);
-      list.forEach(function (x) {
-        var tr = el('tr');
-        tr.appendChild(el('td', null, x.name));
-        var td = el('td'); var dot = el('span', 'pcal-dot'); dot.style.background = colorOf(x.type);
-        td.appendChild(dot); td.appendChild(document.createTextNode(x.type)); tr.appendChild(td);
-        tr.appendChild(el('td', null, x.from === x.to ? x.from : x.from + ' – ' + x.to));
-        tbl.appendChild(tr);
-      });
-      panel.appendChild(tbl);
+      renderDayPanel(panel, built, d, active);
     }
 
     render();

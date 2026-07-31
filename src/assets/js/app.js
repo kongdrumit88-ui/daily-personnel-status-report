@@ -6,6 +6,8 @@ const DAYNAMES=['อาทิตย์','จันทร์','อังคาร
 let LEAVE_DATA=[];       // sheet DATA
 let EMPLOYEE_LIST=[];    // sheet รายชื่อพนักงาน [{name, note}]
 let TOTAL_STRENGTH=0;
+let RAW_DATA=null;       // {data, employees} ดิบจาก Apps Script ไว้ป้อนมุมมองปฏิทิน
+let monthCal=null, dayCal=null;
 
 /* ── date helpers ── */
 function parseAnyDate(val){
@@ -67,8 +69,10 @@ async function loadData(){
       // format ใหม่จาก Apps Script ที่ส่ง 2 ชีต
       dataRows = raw.data;
       empRows  = raw.employees;
+      RAW_DATA = raw;
     } else if(Array.isArray(raw)){
       dataRows = raw;
+      RAW_DATA = {data:raw, employees:[]};
     }
 
     LEAVE_DATA=dataRows.slice(1).filter(r=>r[1]&&String(r[1]).trim()!=='').map(r=>({
@@ -103,6 +107,7 @@ async function loadData(){
     document.getElementById('mainContent').style.display='block';
     renderDischarged();
     render();
+    initCalendars();
   }catch(e){
     setStatus('error','โหลดไม่สำเร็จ: '+e.message);
     document.getElementById('loadingOverlay').textContent='❌ '+e.message+' — กด 🔄 เพื่อลองใหม่';
@@ -317,6 +322,25 @@ function render(){
     <td class="num">${tDays}</td>
     <td style="font-size:11px;color:#185FA5">วันลาทั้งสิ้น ${tDays} วัน จาก ${tPeople} คน</td>
   </tr>`;
+
+  if(dayCal){
+    dayCal.setDate(selDate);
+  }
+}
+
+/* ── tabs & calendar views ── */
+function initCalendars(){
+  if(!RAW_DATA)return;
+  const built=PersonnelCalendar.build(RAW_DATA,[]);
+  monthCal=PersonnelCalendar.init({mount:'#calendarMonth',raw:RAW_DATA,built});
+  dayCal=PersonnelCalendar.mountDay({mount:'#calendarDay',raw:RAW_DATA,built,date:new Date()});
+  document.getElementById('icsExportBtn').onclick=()=>PersonnelCalendar.downloadICS(RAW_DATA,'ใบลา-กำลังพล.ics');
+}
+function showTab(name){
+  ['overview','month','day'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===name?'block':'none';
+    document.getElementById('tabBtn-'+t).classList.toggle('active',t===name);
+  });
 }
 
 /* ── init ── */

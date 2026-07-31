@@ -83,6 +83,14 @@ tr:hover td{background:#F4F9FF}
 .type-permit{color:#E05252;font-weight:500}
 .type-late{color:#791F1F;font-weight:600}
 
+/* Tabs */
+.tab-bar{display:flex;gap:6px;margin-bottom:10px}
+.tab-btn{font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px 8px 0 0;border:1px solid #B5D4F4;border-bottom:none;background:#fff;color:#185FA5;cursor:pointer}
+.tab-btn:hover{background:#F4F9FF}
+.tab-btn.active{background:#0C447C;color:#fff;border-color:#0C447C}
+.ics-btn{font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid #B5D4F4;background:#E6F1FB;color:#0C447C}
+.ics-btn:hover{background:#dbeafd}
+
 .empty-cell{color:#aaa;font-size:12px;font-style:italic;text-align:center;padding:18px}
 .loading-overlay{text-align:center;padding:40px;color:#185FA5;font-size:13px;background:#fff;border-radius:10px;border:1px solid #B5D4F4;margin-bottom:10px}
 .footer{text-align:center;font-size:11px;color:#185FA5;margin-top:12px;padding-top:8px;border-top:1px solid #B5D4F4}
