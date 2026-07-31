@@ -251,7 +251,8 @@ function render(){
     <div class="lcard"><div class="lcard-hdr"><span class="lcard-type">🏖 ลาพักผ่อน</span><span class="lcard-count">${vN.length} คน</span></div><div class="name-list">${nl(vN,null,'')}</div></div>
     <div class="lcard"><div class="lcard-hdr"><span class="lcard-type">📋 ลากิจ</span><span class="lcard-count">${pN.length} คน</span></div><div class="name-list">${nl(pN,null,'')}</div></div>
     <div class="lcard sick"><div class="lcard-hdr"><span class="lcard-type">🤒 ลาป่วย</span><span class="lcard-count">${sN.length} คน</span></div><div class="name-list">${nl(sN,top3sickN,'name-red')}</div></div>
-    <div class="lcard perm"><div class="lcard-hdr"><span class="lcard-type">🚪 ขออนุญาต</span><span class="lcard-count">${aN.length} คน</span></div><div class="name-list">${nl(aN,top3permN,'name-red')}</div></div>`;
+    <div class="lcard perm"><div class="lcard-hdr"><span class="lcard-type">🚪 ขออนุญาต</span><span class="lcard-count">${aN.length} คน</span></div><div class="name-list">${nl(aN,top3permN,'name-red')}</div></div>
+    <div class="lcard late"><div class="lcard-hdr"><span class="lcard-type">⏰ มาสาย</span><span class="lcard-count">${lN.length} คน</span></div><div class="name-list">${nl(lN,top3lateN,'name-darkred')}</div></div>`;
 
   /* top3 panels */
   const top3HTML=(title,data,nameCls)=>`
