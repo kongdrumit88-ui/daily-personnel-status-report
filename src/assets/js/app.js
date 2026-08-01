@@ -332,7 +332,7 @@ function render(){
 /* ── tabs & calendar views ── */
 function initCalendars(){
   if(!RAW_DATA)return;
-  const built=PersonnelCalendar.build(RAW_DATA,[]);
+  const built=PersonnelCalendar.build(RAW_DATA,window.RTAF_HOLIDAYS||[]);
   monthCal=PersonnelCalendar.init({mount:'#calendarMonth',raw:RAW_DATA,built});
   dayCal=PersonnelCalendar.mountDay({mount:'#calendarDay',raw:RAW_DATA,built,date:new Date()});
   document.getElementById('icsExportBtn').onclick=()=>PersonnelCalendar.downloadICS(RAW_DATA,'ใบลา-กำลังพล.ics');
