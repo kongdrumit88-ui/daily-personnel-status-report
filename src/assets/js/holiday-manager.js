@@ -116,6 +116,11 @@
     var ov = loadOverrides();
     var list = getEffective();
 
+    root.appendChild(el('div', 'hm-hint',
+      'รายการนี้ใช้คำนวณวันทำการในปฏิทิน (ไม่นับวันหยุดราชการเป็นวันลา) การแก้ไขที่นี่จะ ' +
+      'บันทึกไว้ในเบราว์เซอร์นี้ก่อน — ต้องกด "ดาวน์โหลดไฟล์ holidays.js" แล้วนำไป commit เข้าเรโป ' +
+      'จึงจะมีผลถาวรกับทุกคนที่เข้าเว็บ (ดูรายละเอียดที่ docs/holiday-management.md)'));
+
     if (ov.added.length || ov.removed.length) {
       var note = el('div', 'hm-note', 'มีการแก้ไข ' + ov.added.length + ' รายการเพิ่ม / ' + ov.removed.length + ' รายการลบ ที่บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น — กด "ดาวน์โหลดไฟล์ holidays.js" แล้วนำไป commit เพื่อให้มีผลถาวรกับทุกคน');
       root.appendChild(note);
