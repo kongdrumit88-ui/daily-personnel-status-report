@@ -73,7 +73,9 @@
     [2569, 12, 31, 'วันสิ้นปี']
   ];
 
-  global.RTAF_HOLIDAYS = RAW.map(function (r) {
-    return new Date(r[0] - 543, r[1] - 1, r[2], 12, 0, 0, 0);
+  global.RTAF_HOLIDAYS_RAW = RAW; // ใช้เป็นฐานตั้งต้นโดย holiday-manager.js (รวมกับรายการที่ผู้ใช้แก้ไขเพิ่มเติม)
+  global.RTAF_HOLIDAYS_INFO = RAW.map(function (r) {
+    return { date: new Date(r[0] - 543, r[1] - 1, r[2], 12, 0, 0, 0), name: r[3] };
   });
+  global.RTAF_HOLIDAYS = global.RTAF_HOLIDAYS_INFO.map(function (h) { return h.date; });
 })(window);

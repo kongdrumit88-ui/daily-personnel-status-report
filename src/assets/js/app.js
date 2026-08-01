@@ -332,11 +332,14 @@ function render(){
 /* ── tabs & calendar views ── */
 function initCalendars(){
   if(!RAW_DATA)return;
-  const built=PersonnelCalendar.build(RAW_DATA,window.RTAF_HOLIDAYS||[]);
+  const holidays=window.HolidayManager?HolidayManager.getDatesForCalendar():(window.RTAF_HOLIDAYS||[]);
+  const built=PersonnelCalendar.build(RAW_DATA,holidays);
   monthCal=PersonnelCalendar.init({mount:'#calendarMonth',raw:RAW_DATA,built});
   dayCal=PersonnelCalendar.mountDay({mount:'#calendarDay',raw:RAW_DATA,built,date:new Date()});
   document.getElementById('icsExportBtn').onclick=()=>PersonnelCalendar.downloadICS(RAW_DATA,'ใบลา-กำลังพล.ics');
+  document.getElementById('holidayManageBtn').onclick=()=>HolidayManager.openPanel();
 }
+window.addEventListener('rtaf-holidays-changed',()=>initCalendars());
 function showTab(name){
   ['overview','month','day'].forEach(t=>{
     document.getElementById('tab-'+t).style.display=t===name?'block':'none';
