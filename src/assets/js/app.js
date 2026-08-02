@@ -275,10 +275,12 @@ function render(){
     top3HTML('🏆 ขออนุญาตสูงสุด 3 อันดับ',top3perm,'name-red')+
     top3HTML('🔴 มาสายสูงสุด 3 อันดับ',top3late,'name-darkred');
 
-  /* Monthly table */
+  /* Monthly table — รวมรายการที่ "ช่วงวันลาทับกับเดือนที่เลือก" ไม่ใช่แค่ startDate อยู่ในเดือนนั้น
+     กันตกรายการลายาวที่คร่อมข้ามเดือน (เช่น เริ่ม มิ.ย. ยาวถึง ส.ค. ต้องโผล่ในตาราง ก.ค. ด้วย) */
   const monStart=new Date(mv.year,mv.month,1);
   const monEnd=new Date(mv.year,mv.month+1,0);
-  const monthly=LEAVE_DATA.filter(r=>r.startDate&&r.startDate>=fyR.start&&r.startDate<=fyR.end&&r.startDate>=monStart&&r.startDate<=monEnd);
+  const monStartY=toYMD(monStart),monEndY=toYMD(monEnd);
+  const monthly=LEAVE_DATA.filter(r=>r.startDate&&r.endDate&&r.startDate>=fyR.start&&r.startDate<=fyR.end&&toYMD(r.startDate)<=monEndY&&toYMD(r.endDate)>=monStartY);
 
   if(!monthly.length){
     document.getElementById('monthlyBody').innerHTML=`<tr><td colspan="6" class="empty-cell">ไม่มีข้อมูลการลาในเดือนนี้</td></tr>`;
@@ -312,7 +314,9 @@ function render(){
       const same=e.startStr===e.endStr;
       const lbl=same?fmtShort(e.startStr):`${fmtShort(e.startStr)}–${fmtShort(e.endStr)}`;
       const cls=isSpecial(e.type)?'name-red':'';
-      return`<span class="${cls}" style="font-size:11px">${lbl} <span class="${badgeCls(e.type)}" style="font-size:10px">${e.days}ว.</span></span>`;
+      const crossesMonth=toYMD(e.startDate)<monStartY||toYMD(e.endDate)>monEndY;
+      const crossTag=crossesMonth?' <span style="font-size:9px;color:#8a99a8" title="ช่วงลานี้ยาวเกินเดือนที่เลือก จำนวนวันที่แสดงคือยอดรวมทั้งช่วง ไม่ใช่เฉพาะเดือนนี้">↔️คร่อมเดือน</span>':'';
+      return`<span class="${cls}" style="font-size:11px">${lbl} <span class="${badgeCls(e.type)}" style="font-size:10px">${e.days}ว.</span>${crossTag}</span>`;
     }).join('<br>');
     const nameClass=hasSpecial?'name-col name-red':'name-col';
     return`<tr>
