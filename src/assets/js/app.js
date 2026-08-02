@@ -41,6 +41,14 @@ function isOnLeaveOn(row,date){
 }
 function getMonthsInFY(fy){const y=parseInt(fy)-543;return Array.from({length:12},(_,i)=>{const m=(9+i)%12;return{label:MNAMES_FY[i],month:m,year:m>=9?y-1:y}})}
 
+/* ── ตัดคำนำหน้ายศ เพื่อจับคู่คนเดียวกันที่ยศเปลี่ยนระหว่างปี (เช่น จ.ต. -> จ.ท.) ── */
+const RANK_RE=/^(?:พ\.อ\.อ\.|พ\.อ\.ท\.|พ\.อ\.ต\.|จ\.อ\.อ\.|จ\.อ\.ท\.|จ\.อ\.ต\.|จ\.อ\.|จ\.ท\.|จ\.ต\.|น\.อ\.|น\.ท\.|น\.ต\.|ร\.อ\.|ร\.ท\.|ร\.ต\.|น\.ส\.|นาย|นาง|หญิง)\s*/;
+function stripRank(name){
+  let s=String(name||'').trim(),prev;
+  do{prev=s;s=s.replace(RANK_RE,'').replace(/\s+/g,' ').trim()}while(s!==prev);
+  return s;
+}
+
 /* ── status ── */
 function setStatus(state,msg){
   const d=document.getElementById('statusDot');
@@ -75,24 +83,34 @@ async function loadData(){
       RAW_DATA = {data:raw, employees:[]};
     }
 
-    LEAVE_DATA=dataRows.slice(1).filter(r=>r[1]&&String(r[1]).trim()!=='').map(r=>({
-      recDate:parseAnyDate(r[0]),recStr:toThai(parseAnyDate(r[0])),
-      name:String(r[1]||'').trim(),pos:String(r[2]||'').trim(),
-      type:String(r[3]||'').trim().replace(/\s+/g,' '),
-      startDate:parseAnyDate(r[4]),startStr:toThai(parseAnyDate(r[4])),
-      endDate:parseAnyDate(r[5]),endStr:toThai(parseAnyDate(r[5])),
-      days:parseInt(r[6])||0
-    })).filter(r=>r.recDate&&r.name&&r.type&&r.startDate&&r.endDate);
-
-    // ชีตรายชื่อพนักงาน: col A = ชื่อ, col B = หมายเหตุ
+    // ชีตรายชื่อพนักงาน: col A = ชื่อเต็ม(มียศ), col B = หมายเหตุ, col E = ชื่อ-นามสกุล(ไม่มียศ)
+    // ใช้ col E เป็นกุญแจจับคู่คนเดียวกันที่ยศเปลี่ยนไปตามกาลเวลา แล้วแสดงยศปัจจุบัน (col A) แทน
+    const empKeyMap=new Map();
     if(empRows.length>1){
       EMPLOYEE_LIST=empRows.slice(1)
         .filter(r=>r[0]&&String(r[0]).trim()!=='')
-        .map(r=>({
-          name: String(r[0]).trim(),
-          note: String(r[1]||'').trim()   // คอลัมน์ B = หมายเหตุ
-        }));
-    } else {
+        .map(r=>{
+          const fullName=String(r[0]).trim();
+          const key=String(r[4]||'').trim()||stripRank(fullName);
+          empKeyMap.set(key,fullName);
+          return{name:fullName,note:String(r[1]||'').trim()};
+        });
+    }
+
+    LEAVE_DATA=dataRows.slice(1).filter(r=>r[1]&&String(r[1]).trim()!=='').map(r=>{
+      const rawName=String(r[1]||'').trim();
+      const name=empKeyMap.get(stripRank(rawName))||rawName;
+      return{
+        recDate:parseAnyDate(r[0]),recStr:toThai(parseAnyDate(r[0])),
+        name,pos:String(r[2]||'').trim(),
+        type:String(r[3]||'').trim().replace(/\s+/g,' '),
+        startDate:parseAnyDate(r[4]),startStr:toThai(parseAnyDate(r[4])),
+        endDate:parseAnyDate(r[5]),endStr:toThai(parseAnyDate(r[5])),
+        days:parseInt(r[6])||0
+      };
+    }).filter(r=>r.recDate&&r.name&&r.type&&r.startDate&&r.endDate);
+
+    if(!(empRows.length>1)){
       // fallback: unique names from leave data (ไม่มีหมายเหตุ)
       const names=[...new Set(LEAVE_DATA.map(r=>r.name))];
       EMPLOYEE_LIST=names.map(n=>({name:n,note:''}));
