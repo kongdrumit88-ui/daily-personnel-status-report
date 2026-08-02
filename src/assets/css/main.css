@@ -91,6 +91,38 @@ tr:hover td{background:#F4F9FF}
 .ics-btn{font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid #B5D4F4;background:#E6F1FB;color:#0C447C}
 .ics-btn:hover{background:#dbeafd}
 
+/* Discharged roster (จำหน่าย/ออกราชการ) */
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dr-count{font-size:11px;color:#185FA5}
+.dr-add-btn{font-size:11px;font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid #0C447C;background:#0C447C;color:#fff}
+.dr-add-btn:hover{opacity:.88}
+.dr-days{font-size:10px;color:#8a99a8;margin-top:2px}
+.dr-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.dr-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.dr-pill.dr-ongoing{background:#E6F7F0;color:#14614a}
+.dr-pill.dr-soon{background:#FFF4E0;color:#8a5a06}
+.dr-pill.dr-overdue{background:#FCEBEB;color:#791F1F}
+.dr-del-btn{border:none;background:transparent;cursor:pointer;font-size:12px;padding:3px 6px;border-radius:6px;color:#8a99a8}
+.dr-del-btn:hover{background:#F4F9FF;color:#A32D2D}
+.dr-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #dce8f5;font-size:10.5px;color:#607d8b}
+
+.dr-overlay{position:fixed;inset:0;background:rgba(12,45,78,0.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.dr-modal{background:#fff;border-radius:12px;width:100%;max-width:460px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
+.dr-modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #dce8f5;background:#0C447C}
+.dr-modal-head span{font-size:13px;font-weight:600;color:#fff}
+.dr-modal-head button{border:none;background:transparent;color:#fff;font-size:15px;cursor:pointer;padding:2px 6px}
+.dr-modal-body{padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.dr-field label{display:block;font-size:11px;font-weight:600;color:#607d8b;margin-bottom:4px}
+.dr-field input{width:100%;font-size:12px;padding:7px 9px;border:1px solid #B5D4F4;border-radius:6px;font-family:inherit}
+.dr-field-row{display:flex;gap:10px}
+.dr-field-row .dr-field{flex:1;min-width:0}
+.dr-checkline{display:flex;align-items:center;gap:6px;font-size:11px;color:#607d8b}
+.dr-modal-msg{font-size:11px;color:#A32D2D}
+.dr-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}
+.dr-btn-secondary{font-size:11px;padding:7px 12px;border-radius:6px;cursor:pointer;border:1px solid #B5D4F4;background:transparent;color:#607d8b}
+.dr-btn-primary{font-size:11px;padding:7px 14px;border-radius:6px;cursor:pointer;border:1px solid #0C447C;background:#0C447C;color:#fff;font-weight:600}
+.dr-btn-primary:disabled{opacity:.6;cursor:not-allowed}
+
 .empty-cell{color:#aaa;font-size:12px;font-style:italic;text-align:center;padding:18px}
 .loading-overlay{text-align:center;padding:40px;color:#185FA5;font-size:13px;background:#fff;border-radius:10px;border:1px solid #B5D4F4;margin-bottom:10px}
 .footer{text-align:center;font-size:11px;color:#185FA5;margin-top:12px;padding-top:8px;border-top:1px solid #B5D4F4}

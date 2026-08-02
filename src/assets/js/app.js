@@ -105,7 +105,6 @@ async function loadData(){
     setStatus('ok',`โหลดสำเร็จ · ${LEAVE_DATA.length} รายการลา · กำลังพล ${TOTAL_STRENGTH} นาย`);
     document.getElementById('loadingOverlay').style.display='none';
     document.getElementById('mainContent').style.display='block';
-    renderDischarged();
     render();
     initCalendars();
   }catch(e){
@@ -158,14 +157,6 @@ function setTodayDisplay(){
   const now=new Date();
   document.getElementById('todayDisplay').textContent=`${now.getDate()} ${MNAMES[now.getMonth()]} ${now.getFullYear()+543}`;
   document.getElementById('todayDayName').textContent=`วัน${DAYNAMES[now.getDay()]}`;
-}
-
-/* ── discharged (from remark col) ── */
-function renderDischarged(){
-  const list=EMPLOYEE_LIST.filter(e=>e.note&&e.note.trim()!=='');
-  const tbody=document.getElementById('dischargedBody');
-  if(!list.length){tbody.innerHTML=`<tr><td colspan="3" class="empty-cell">ไม่มีรายการ</td></tr>`;return}
-  tbody.innerHTML=list.map((e,i)=>`<tr><td class="rank-cell">${i+1}</td><td class="name-col">${e.name}</td><td style="font-size:12px;color:#555">${e.note}</td></tr>`).join('');
 }
 
 /* ── badge helper ── */
@@ -222,8 +213,8 @@ function render(){
   const aN=byType('ขออนุญาต');
   const lN=byType('มาสาย');
   const total=vN.length+sN.length+pN.length+aN.length+lN.length;
-  // จำนวนจำหน่าย (มีข้อความในหมายเหตุ)
-  const dischargedCount=EMPLOYEE_LIST.filter(e=>e.note&&e.note.trim()!=='').length;
+  // จำนวนจำหน่าย (อยู่ในช่วงวันที่ของรายชื่อจำหน่าย/ออกราชการ ณ วันนี้)
+  const dischargedCount=window.DischargedRoster?DischargedRoster.activeCount():0;
   // ปฏิบัติงาน = ทั้งหมด - ลา - จำหน่าย
   const onDuty=TOTAL_STRENGTH-total-dischargedCount;
   const pct=TOTAL_STRENGTH>0?((total/TOTAL_STRENGTH)*100).toFixed(1):'0.0';
@@ -351,3 +342,4 @@ function showTab(name){
 setTodayDisplay();
 setDefaultToToday();
 loadData();
+DischargedRoster.init({mount:'#dischargedRoster',onChange:()=>render()});
