@@ -360,4 +360,4 @@ function showTab(name){
 setTodayDisplay();
 setDefaultToToday();
 loadData();
-DischargedRoster.init({mount:'#dischargedRoster',onChange:()=>render()});
+DischargedRoster.init({mount:'#dischargedRoster',onChange:()=>render(),getEmployees:()=>EMPLOYEE_LIST});

@@ -45,6 +45,7 @@
   var ROWS = [];       // แคชล่าสุดจาก backend
   var mountEl = null;
   var onChangeCb = null;
+  var getEmployeesCb = null; // () => [{name, note}] รายชื่อพนักงานปัจจุบัน จากชีต "รายชื่อพนักงาน" (โหลดโดย app.js อยู่แล้ว)
 
   async function fetchRows() {
     var res = await fetch(ROSTER_URL);
@@ -192,7 +193,25 @@
       return input;
     }
 
-    var fName = field('ยศ ชื่อ-สกุล', 'text', 'เช่น จ.อ.สมชาย ใจดี');
+    function nameSelectField() {
+      var wrap = el('div', 'dr-field');
+      wrap.appendChild(el('label', null, 'ยศ ชื่อ-สกุล'));
+      var select = document.createElement('select');
+      var employees = (getEmployeesCb && getEmployeesCb()) || [];
+      var placeholder = document.createElement('option');
+      placeholder.value = ''; placeholder.textContent = '— เลือกชื่อจากรายชื่อพนักงาน —';
+      select.appendChild(placeholder);
+      employees.forEach(function (e) {
+        var opt = document.createElement('option');
+        opt.value = e.name; opt.textContent = e.name;
+        select.appendChild(opt);
+      });
+      wrap.appendChild(select);
+      body.appendChild(wrap);
+      return select;
+    }
+
+    var fName = nameSelectField();
     var fMission = field('ภารกิจ', 'text', 'เช่น ช่วยราชการ, อบรม, ปฏิบัติงานพิเศษ');
     var fLocation = field('สถานที่ปฏิบัติราชการ', 'text', 'เช่น สถทค.ชั้น๒ (หาดใหญ่)');
 
@@ -252,6 +271,7 @@
     init: function (opts) {
       mountEl = typeof opts.mount === 'string' ? document.querySelector(opts.mount) : opts.mount;
       onChangeCb = opts.onChange || null;
+      getEmployeesCb = opts.getEmployees || null;
       refresh();
     },
     refresh: refresh,
