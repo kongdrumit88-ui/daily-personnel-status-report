@@ -18,10 +18,13 @@
   function fmt(d) { return d ? (d.getDate() + ' ' + MN[d.getMonth()] + ' ' + (d.getFullYear() + 543)) : null; }
   function dayDiff(a, b) { return Math.round((b - a) / 86400000); }
   function todayMidnight() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function ymdEq(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
 
-  function statusOf(r) {
+  // สถานะ ณ วันที่ระบุ (refDate) — ใช้วันนี้จริงถ้าไม่ระบุ
+  function statusOf(r, refDate) {
+    var t = refDate || todayMidnight();
     if (!r.end) return { cls: 'ongoing', label: 'ปฏิบัติงานอยู่' };
-    var left = dayDiff(todayMidnight(), r.end);
+    var left = dayDiff(t, r.end);
     if (left < 0) return { cls: 'overdue', label: 'ครบกำหนดแล้ว' };
     if (left <= 7) return { cls: 'soon', label: 'ใกล้ครบกำหนด (' + left + ' วัน)' };
     return { cls: 'ongoing', label: 'ปฏิบัติงานอยู่' };
@@ -46,6 +49,7 @@
   var mountEl = null;
   var onChangeCb = null;
   var getEmployeesCb = null; // () => [{name, note}] รายชื่อพนักงานปัจจุบัน จากชีต "รายชื่อพนักงาน" (โหลดโดย app.js อยู่แล้ว)
+  var viewDate = null; // วันที่กำลังดูอยู่บนแดชบอร์ด (ตั้งจาก app.js) ใช้เป็นฐานคำนวณสถานะในตาราง — null = วันนี้จริง
 
   async function fetchRows() {
     var res = await fetch(ROSTER_URL);
@@ -76,6 +80,9 @@
     if (!mountEl) return;
     mountEl.innerHTML = '';
 
+    var effDate = viewDate || todayMidnight();
+    var isRealToday = ymdEq(effDate, todayMidnight());
+
     var head = el('div', 'dr-head');
     head.appendChild(el('span', 'dr-count', ROWS.length ? '· ' + ROWS.length + ' คน' : ''));
     var actions = el('div', 'dr-head-actions');
@@ -84,6 +91,10 @@
     actions.appendChild(addBtn);
     head.appendChild(actions);
     mountEl.appendChild(head);
+
+    if (!isRealToday) {
+      mountEl.appendChild(el('div', 'dr-viewdate-note', 'สถานะด้านล่างคำนวณอ้างอิงวันที่กำลังดู: ' + fmt(effDate) + ' (ไม่ใช่วันนี้จริง)'));
+    }
 
     var scrollWrap = el('div', 'tbl-wrap');
     var table = el('table');
@@ -104,7 +115,7 @@
       tbody.appendChild(etr);
     } else {
       ROWS.forEach(function (r, i) {
-        var st = statusOf(r);
+        var st = statusOf(r, effDate);
         var tr = el('tr');
         tr.appendChild(el('td', 'rank-cell', String(i + 1)));
         tr.appendChild(el('td', 'name-col', r.name));
@@ -277,6 +288,11 @@
       refresh();
     },
     refresh: refresh,
-    activeCount: activeCount
+    activeCount: activeCount,
+    // ตั้งวันที่ที่กำลังดูอยู่บนแดชบอร์ด ให้สถานะในตาราง (🟢🟠🔴) คำนวณอ้างอิงวันเดียวกัน — ไม่ระบุ/null = วันนี้จริง
+    setViewDate: function (date) {
+      viewDate = date ? new Date(date.getFullYear(), date.getMonth(), date.getDate()) : null;
+      renderTable();
+    }
   };
 })(window);

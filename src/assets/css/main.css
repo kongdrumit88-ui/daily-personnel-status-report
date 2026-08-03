@@ -105,6 +105,7 @@ tr:hover td{background:#F4F9FF}
 .dr-del-btn{border:none;background:transparent;cursor:pointer;font-size:12px;padding:3px 6px;border-radius:6px;color:#8a99a8}
 .dr-del-btn:hover{background:#F4F9FF;color:#A32D2D}
 .dr-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #dce8f5;font-size:10.5px;color:#607d8b}
+.dr-viewdate-note{background:#FFF4E0;border:1px solid #ffe082;color:#8a5a06;border-radius:8px;padding:6px 10px;font-size:11px;margin-bottom:8px}
 
 .dr-overlay{position:fixed;inset:0;background:rgba(12,45,78,0.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
 .dr-modal{background:#fff;border-radius:12px;width:100%;max-width:460px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden}

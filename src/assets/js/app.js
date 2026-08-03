@@ -233,6 +233,7 @@ function render(){
   const total=vN.length+sN.length+pN.length+aN.length+lN.length;
   // จำนวนจำหน่าย (อยู่ในช่วงวันที่ของรายชื่อจำหน่าย/ออกราชการ ณ วันนี้)
   const dischargedCount=window.DischargedRoster?DischargedRoster.activeCount(selDate):0;
+  if(window.DischargedRoster)DischargedRoster.setViewDate(selDate);
   // ปฏิบัติงาน = ทั้งหมด - ลา - จำหน่าย
   const onDuty=TOTAL_STRENGTH-total-dischargedCount;
   const pct=TOTAL_STRENGTH>0?((total/TOTAL_STRENGTH)*100).toFixed(1):'0.0';
