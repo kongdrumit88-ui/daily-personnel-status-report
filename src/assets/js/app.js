@@ -230,7 +230,8 @@ function render(){
   const pN=byType('ลากิจ');
   const aN=byType('ขออนุญาต');
   const lN=byType('มาสาย');
-  const total=vN.length+sN.length+pN.length+aN.length+lN.length;
+  // ลาที่หักออกจากปฏิบัติงานประจำวัน: พักผ่อน/กิจ/ป่วย/ขออนุญาต — มาสายไม่นับ เพราะมาสายยังมาทำงาน ไม่ใช่ขาดงานเต็มวัน
+  const total=vN.length+sN.length+pN.length+aN.length;
   // จำนวนจำหน่าย (อยู่ในช่วงวันที่ของรายชื่อจำหน่าย/ออกราชการ ณ วันนี้)
   const dischargedCount=window.DischargedRoster?DischargedRoster.activeCount(selDate):0;
   if(window.DischargedRoster)DischargedRoster.setViewDate(selDate);
