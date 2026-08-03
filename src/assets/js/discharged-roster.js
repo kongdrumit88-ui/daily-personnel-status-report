@@ -27,9 +27,9 @@
     return { cls: 'ongoing', label: 'ปฏิบัติงานอยู่' };
   }
 
-  // มีผลต่อกำลังพลวันนี้หรือไม่ (อยู่ในช่วง start..end หรือไม่มี end)
-  function isActiveToday(r) {
-    var t = todayMidnight();
+  // มีผลต่อกำลังพลในวันที่ระบุหรือไม่ (อยู่ในช่วง start..end หรือไม่มี end) — ค่าเริ่มต้นคือวันนี้จริง
+  function isActiveOn(r, refDate) {
+    var t = refDate || todayMidnight();
     if (r.start && t < r.start) return false;
     if (r.end && t > r.end) return false;
     return true;
@@ -66,8 +66,10 @@
     return json;
   }
 
-  function activeCount() {
-    return ROWS.filter(isActiveToday).length;
+  // นับจำนวนคนที่ "จำหน่าย/ออกราชการ" มีผล ณ วันที่ระบุ (refDate) — ใช้วันนี้จริงถ้าไม่ระบุ
+  function activeCount(refDate) {
+    var t = refDate ? new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate()) : todayMidnight();
+    return ROWS.filter(function (r) { return isActiveOn(r, t); }).length;
   }
 
   function renderTable() {
