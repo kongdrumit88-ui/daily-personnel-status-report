@@ -125,7 +125,13 @@
     <!-- TAB: สรุปวันลารายบุคคล -->
     <div id="tab-annual" class="tab-panel" style="display:none">
       <div class="section-card">
-        <div class="section-title" id="annualTitle">🧾 สรุปการลารายบุคคลประจำปีงบประมาณ</div>
+        <div class="section-title" style="justify-content:space-between;flex-wrap:wrap">
+          <span id="annualTitle">🧾 สรุปการลารายบุคคลประจำปีงบประมาณ</span>
+          <span style="display:flex;align-items:center;gap:6px">
+            <label style="font-size:12px;color:#185FA5">ปีงบประมาณ</label>
+            <select id="annualFySel" onchange="onAnnualFyChange()" style="font-size:12px;padding:4px 8px;border:1px solid #B5D4F4;border-radius:6px;color:#0C447C;background:#fff"></select>
+          </span>
+        </div>
         <div class="tbl-wrap">
           <table>
             <thead>

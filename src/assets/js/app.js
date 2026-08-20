@@ -284,6 +284,8 @@ function render(){
     top3HTML('🏆 ขออนุญาตสูงสุด 3 อันดับ',top3perm,'name-red')+
     top3HTML('🔴 มาสายสูงสุด 3 อันดับ',top3late,'name-darkred');
 
+  renderAnnual(fy,fyR); // ต้องเรียกก่อนตารางรายเดือน เพราะข้างล่างมี early return เมื่อเดือนที่เลือกไม่มีข้อมูล
+
   /* Monthly table — รวมรายการที่ "ช่วงวันลาทับกับเดือนที่เลือก" ไม่ใช่แค่ startDate อยู่ในเดือนนั้น
      กันตกรายการลายาวที่คร่อมข้ามเดือน (เช่น เริ่ม มิ.ย. ยาวถึง ส.ค. ต้องโผล่ในตาราง ก.ค. ด้วย) */
   const monStart=new Date(mv.year,mv.month,1);
@@ -349,8 +351,6 @@ function render(){
   if(dayCal){
     dayCal.setDate(selDate);
   }
-
-  renderAnnual(fy,fyR);
 }
 
 /* ── นับ "วันทำการ" ในช่วงวันที่ (ไม่นับ ส-อา และวันหยุดราชการ) สำหรับ ลาพักผ่อน/ลากิจ/ลาป่วย ── */
@@ -369,8 +369,15 @@ function countWorkdays(start,end,holSet){
 
 /* ── สรุปวันลารายบุคคลประจำปีงบประมาณ (ไม่รวม "มาสาย" ในยอดรวม เพราะมาสายไม่ใช่วันขาดงาน
    ลาพักผ่อน/ลากิจ/ลาป่วย นับเฉพาะวันทำการ ตัด ส-อา และวันหยุดราชการออก) ── */
+function onAnnualFyChange(){
+  document.getElementById('fy').value=document.getElementById('annualFySel').value;
+  updateMonthSelect();
+}
 function renderAnnual(fy,fyR){
   document.getElementById('annualTitle').textContent=`🧾 สรุปการลารายบุคคลประจำปีงบประมาณ ${fy}`;
+  const annualFySel=document.getElementById('annualFySel');
+  if(!annualFySel.options.length)annualFySel.innerHTML=document.getElementById('fy').innerHTML;
+  annualFySel.value=fy;
   const fyStartY=toYMD(fyR.start),fyEndY=toYMD(fyR.end);
   const inFY=LEAVE_DATA.filter(r=>r.startDate&&r.endDate&&toYMD(r.startDate)<=fyEndY&&toYMD(r.endDate)>=fyStartY);
   const holSet=getHolidaySet();
