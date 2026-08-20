@@ -56,6 +56,7 @@
       <button class="tab-btn active" id="tabBtn-overview" onclick="showTab('overview')">📊 ภาพรวม</button>
       <button class="tab-btn" id="tabBtn-month" onclick="showTab('month')">📅 ปฏิทินรายเดือน</button>
       <button class="tab-btn" id="tabBtn-day" onclick="showTab('day')">🗓 รายวัน</button>
+      <button class="tab-btn" id="tabBtn-annual" onclick="showTab('annual')">🧾 สรุปวันลารายบุคคล</button>
     </div>
 
     <!-- TAB: ภาพรวม -->
@@ -118,6 +119,31 @@
       <div class="section-card">
         <div class="section-title">🗓 รายละเอียดรายวัน</div>
         <div id="calendarDay"></div>
+      </div>
+    </div>
+
+    <!-- TAB: สรุปวันลารายบุคคล -->
+    <div id="tab-annual" class="tab-panel" style="display:none">
+      <div class="section-card">
+        <div class="section-title" id="annualTitle">🧾 สรุปการลารายบุคคลประจำปีงบประมาณ</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:26px">#</th>
+                <th style="width:190px">ยศ-ชื่อ-สกุล</th>
+                <th style="text-align:center">ลาพักผ่อน</th>
+                <th style="text-align:center">ลากิจ</th>
+                <th style="text-align:center">ลาป่วย</th>
+                <th style="text-align:center">ขออนุญาต</th>
+                <th style="text-align:center">มาสาย</th>
+                <th style="text-align:center">รวมวันลาทั้งสิ้น</th>
+              </tr>
+            </thead>
+            <tbody id="annualBody"></tbody>
+            <tfoot id="annualFoot"></tfoot>
+          </table>
+        </div>
       </div>
     </div>
 

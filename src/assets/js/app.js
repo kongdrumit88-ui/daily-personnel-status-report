@@ -48,6 +48,13 @@ function stripRank(name){
   do{prev=s;s=s.replace(RANK_RE,'').replace(/\s+/g,' ').trim()}while(s!==prev);
   return s;
 }
+/* ── ลำดับชั้นยศ (สูง→ต่ำ) สำหรับเรียงตารางสรุปรายบุคคล — ปรับลำดับได้ถ้าไม่ตรงกับหน่วยจริง ── */
+const RANK_ORDER=['น.อ.','น.ท.','น.ต.','ร.อ.','ร.ท.','ร.ต.','พ.อ.อ.','พ.อ.ท.','พ.อ.ต.','จ.อ.อ.','จ.อ.ท.','จ.อ.ต.','จ.อ.','จ.ท.','จ.ต.','นาย','นาง','น.ส.'];
+function rankSeniority(name){
+  const s=String(name||'').trim();
+  for(let i=0;i<RANK_ORDER.length;i++){if(s.startsWith(RANK_ORDER[i]))return i}
+  return RANK_ORDER.length;
+}
 
 /* ── status ── */
 function setStatus(state,msg){
@@ -342,6 +349,77 @@ function render(){
   if(dayCal){
     dayCal.setDate(selDate);
   }
+
+  renderAnnual(fy,fyR);
+}
+
+/* ── นับ "วันทำการ" ในช่วงวันที่ (ไม่นับ ส-อา และวันหยุดราชการ) สำหรับ ลาพักผ่อน/ลากิจ/ลาป่วย ── */
+function getHolidaySet(){
+  const list=window.HolidayManager?HolidayManager.getDatesForCalendar():(window.RTAF_HOLIDAYS||[]);
+  return new Set(list.map(d=>toYMD(d)));
+}
+function countWorkdays(start,end,holSet){
+  let n=0;
+  for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+    const dow=d.getDay();
+    if(dow!==0&&dow!==6&&!holSet.has(toYMD(d)))n++;
+  }
+  return n;
+}
+
+/* ── สรุปวันลารายบุคคลประจำปีงบประมาณ (ไม่รวม "มาสาย" ในยอดรวม เพราะมาสายไม่ใช่วันขาดงาน
+   ลาพักผ่อน/ลากิจ/ลาป่วย นับเฉพาะวันทำการ ตัด ส-อา และวันหยุดราชการออก) ── */
+function renderAnnual(fy,fyR){
+  document.getElementById('annualTitle').textContent=`🧾 สรุปการลารายบุคคลประจำปีงบประมาณ ${fy}`;
+  const fyStartY=toYMD(fyR.start),fyEndY=toYMD(fyR.end);
+  const inFY=LEAVE_DATA.filter(r=>r.startDate&&r.endDate&&toYMD(r.startDate)<=fyEndY&&toYMD(r.endDate)>=fyStartY);
+  const holSet=getHolidaySet();
+
+  const pMap={};
+  inFY.forEach(r=>{
+    if(!pMap[r.name])pMap[r.name]={name:r.name,vac:0,per:0,sick:0,perm:0,late:0};
+    const t=r.type.replace(/\s+/g,'');
+    const workdays=()=>countWorkdays(r.startDate,r.endDate,holSet);
+    if(t==='ลาพักผ่อน')pMap[r.name].vac+=workdays();
+    else if(t==='ลากิจ')pMap[r.name].per+=workdays();
+    else if(t==='ลาป่วย')pMap[r.name].sick+=workdays();
+    else if(t==='ขออนุญาต')pMap[r.name].perm+=r.days;
+    else if(t==='มาสาย')pMap[r.name].late+=r.days;
+  });
+
+  const rows=Object.values(pMap)
+    .map(p=>({...p,total:p.vac+p.per+p.sick+p.perm}))
+    .filter(p=>p.total>0) // แสดงเฉพาะคนที่มีวันลาอย่างน้อย 1 วัน (ไม่นับมาสายเป็นวันลา)
+    .sort((a,b)=>rankSeniority(a.name)-rankSeniority(b.name)||a.name.localeCompare(b.name,'th'));
+
+  if(!rows.length){
+    document.getElementById('annualBody').innerHTML=`<tr><td colspan="8" class="empty-cell">ไม่มีข้อมูลการลาในปีงบประมาณนี้</td></tr>`;
+    document.getElementById('annualFoot').innerHTML='';
+    return;
+  }
+
+  document.getElementById('annualBody').innerHTML=rows.map((r,i)=>`
+    <tr>
+      <td class="rank-cell">${i+1}</td>
+      <td class="name-col">${r.name}</td>
+      <td class="num">${r.vac||''}</td>
+      <td class="num">${r.per||''}</td>
+      <td class="num">${r.sick||''}</td>
+      <td class="num">${r.perm||''}</td>
+      <td class="num">${r.late||''}</td>
+      <td class="num" style="font-weight:600;color:#0C447C">${r.total}</td>
+    </tr>`).join('');
+
+  const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+  document.getElementById('annualFoot').innerHTML=`<tr class="summary-row">
+    <td colspan="2" style="text-align:right;padding-right:10px">รวม ${rows.length} คน</td>
+    <td class="num">${sum('vac')}</td>
+    <td class="num">${sum('per')}</td>
+    <td class="num">${sum('sick')}</td>
+    <td class="num">${sum('perm')}</td>
+    <td class="num">${sum('late')}</td>
+    <td class="num">${sum('total')}</td>
+  </tr>`;
 }
 
 /* ── tabs & calendar views ── */
@@ -356,7 +434,7 @@ function initCalendars(){
 }
 window.addEventListener('rtaf-holidays-changed',()=>initCalendars());
 function showTab(name){
-  ['overview','month','day'].forEach(t=>{
+  ['overview','month','day','annual'].forEach(t=>{
     document.getElementById('tab-'+t).style.display=t===name?'block':'none';
     document.getElementById('tabBtn-'+t).classList.toggle('active',t===name);
   });
