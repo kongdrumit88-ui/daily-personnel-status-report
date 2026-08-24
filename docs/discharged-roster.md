@@ -10,7 +10,7 @@
   คอลัมน์: `id, ชื่อ-สกุล, ภารกิจ, สถานที่ปฏิบัติราชการ, วันที่เริ่ม, วันที่สิ้นสุด`
 - **Apps Script**: โปรเจกต์ "รายชื่อจำหน่าย-ออกราชการ Backend" ผูกกับชีตข้างต้น deploy เป็น Web App
   (Execute as: Me, Who has access: Anyone) — `doGet` คืนข้อมูลทั้งหมด, `doPost` รับ `action: 'add'|'delete'`
-- **ฝั่งเว็บ**: `src/assets/js/discharged-roster.js` เรียก fetch/POST ตรงไปที่ Web App URL ข้างต้น
+- **ฝั่งเว็บ**: `docs/assets/js/discharged-roster.js` เรียก fetch/POST ตรงไปที่ Web App URL ข้างต้น
   แล้ว render ตาราง + modal เพิ่มรายชื่อ ในแท็บ "ภาพรวม" ส่วน "รายชื่อจำหน่าย / ออกราชการ"
 
 ## Token กันเขียนมั่ว
