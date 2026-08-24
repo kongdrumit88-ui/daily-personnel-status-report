@@ -97,11 +97,15 @@ tr:hover td{background:#F4F9FF}
 .dr-add-btn{font-size:11px;font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid #0C447C;background:#0C447C;color:#fff}
 .dr-add-btn:hover{opacity:.88}
 .dr-days{font-size:10px;color:#8a99a8;margin-top:2px}
+.dr-days.dr-ongoing{color:#14614a}
+.dr-days.dr-soon{color:#8a5a06}
+.dr-days.dr-overdue{color:#791F1F}
 .dr-pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.dr-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.dr-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
 .dr-pill.dr-ongoing{background:#E6F7F0;color:#14614a}
 .dr-pill.dr-soon{background:#FFF4E0;color:#8a5a06}
 .dr-pill.dr-overdue{background:#FCEBEB;color:#791F1F}
+td .dr-pill{white-space:normal}
 .dr-del-btn{border:none;background:transparent;cursor:pointer;font-size:12px;padding:3px 6px;border-radius:6px;color:#8a99a8}
 .dr-del-btn:hover{background:#F4F9FF;color:#A32D2D}
 .dr-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #dce8f5;font-size:10.5px;color:#607d8b}

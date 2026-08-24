@@ -116,25 +116,39 @@
     } else {
       ROWS.forEach(function (r, i) {
         var st = statusOf(r, effDate);
+        var pillCls = 'dr-pill dr-' + st.cls;
         var tr = el('tr');
         tr.appendChild(el('td', 'rank-cell', String(i + 1)));
-        tr.appendChild(el('td', 'name-col', r.name));
-        tr.appendChild(el('td', null, r.mission));
-        tr.appendChild(el('td', null, r.location));
+
+        var nameTd = el('td');
+        nameTd.appendChild(el('span', pillCls, r.name));
+        tr.appendChild(nameTd);
+
+        var missionTd = el('td');
+        missionTd.appendChild(el('span', pillCls, r.mission));
+        tr.appendChild(missionTd);
+
+        var locTd = el('td');
+        locTd.appendChild(el('span', pillCls, r.location));
+        tr.appendChild(locTd);
 
         var durTd = el('td');
         if (r.start && r.end) {
-          durTd.appendChild(el('div', null, fmt(r.start) + ' – ' + fmt(r.end)));
-          durTd.appendChild(el('div', 'dr-days', (dayDiff(r.start, r.end) + 1) + ' วัน'));
+          var rangeLine = el('div');
+          rangeLine.appendChild(el('span', pillCls, fmt(r.start) + ' – ' + fmt(r.end)));
+          durTd.appendChild(rangeLine);
+          durTd.appendChild(el('div', 'dr-days dr-' + st.cls, (dayDiff(r.start, r.end) + 1) + ' วัน'));
         } else if (r.start) {
-          durTd.appendChild(el('div', null, fmt(r.start) + ' – ปัจจุบัน'));
+          var rangeLine2 = el('div');
+          rangeLine2.appendChild(el('span', pillCls, fmt(r.start) + ' – ปัจจุบัน'));
+          durTd.appendChild(rangeLine2);
         } else {
-          durTd.appendChild(el('div', 'dr-days', 'ไม่ระบุ'));
+          durTd.appendChild(el('div', 'dr-days dr-' + st.cls, 'ไม่ระบุ'));
         }
         tr.appendChild(durTd);
 
         var stTd = el('td');
-        var pill = el('span', 'dr-pill dr-' + st.cls, st.label);
+        var pill = el('span', pillCls, st.label);
         stTd.appendChild(pill);
         tr.appendChild(stTd);
 
