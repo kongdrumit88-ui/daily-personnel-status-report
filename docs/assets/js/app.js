@@ -160,11 +160,22 @@ function updateDaySelect(){
 }
 document.getElementById('fm').addEventListener('change',updateDaySelect);
 
+/* เผื่อยังไม่ถึงปีงบประมาณปัจจุบันใน <select id="fy"> (ลืมเพิ่ม option ไว้ล่วงหน้า) ให้เติมเองอัตโนมัติ */
+function ensureFyOption(fy){
+  const fyEl=document.getElementById('fy');
+  if([...fyEl.options].some(o=>parseInt(o.value)===fy))return;
+  const o=document.createElement('option');
+  o.value=String(fy);
+  o.text=`${fy} (ต.ค.${String(fy-1).slice(-2)}–ก.ย.${String(fy).slice(-2)})`;
+  fyEl.appendChild(o);
+}
 function setDefaultToToday(){
   const now=new Date();
   const nowM=now.getMonth(),nowY=now.getFullYear(),thaiY=nowY+543;
   let fy=nowM>=9?thaiY+1:thaiY;
   const fyEl=document.getElementById('fy');
+  const maxExisting=Math.max(...[...fyEl.options].map(o=>parseInt(o.value)));
+  for(let y=maxExisting+1;y<=fy;y++)ensureFyOption(y);
   for(let i=0;i<fyEl.options.length;i++){if(parseInt(fyEl.options[i].value)===fy){fyEl.selectedIndex=i;break}}
   const months=getMonthsInFY(String(fy));
   const fm=document.getElementById('fm');fm.innerHTML='';
