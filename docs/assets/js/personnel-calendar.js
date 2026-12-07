@@ -3,6 +3,7 @@
  * ใช้ข้อมูลจาก Apps Script (raw = {data, employees}) โดยไม่พึ่งไลบรารีภายนอก
  * หมายเหตุสำคัญเรื่องวันที่: Sheets ส่งปีเป็น พ.ศ. ที่เวลา 17:00Z
  *   -> ต้องลบ 543 จากปี แล้วบวก 7 ชั่วโมง จึงได้วันที่ ค.ศ. ที่ถูกต้อง
+ *   แถวที่บันทึกเป็นข้อความ 'วัน/เดือน/ปี พ.ศ.' (เช่น '8/12/2569') ก็อ่านได้เช่นกัน
  */
 (function (global) {
   'use strict';
@@ -22,19 +23,20 @@
   // แปลงสตริงวันที่ พ.ศ. -> Date (ค.ศ.) เที่ยงวันตามเวลาท้องถิ่น
   function parseBE(s) {
     if (!s) return null;
+    // รูปแบบข้อความ 'วัน/เดือน/ปี' (พ.ศ. หรือ ค.ศ.) เช่น '8/12/2569' ที่ชีตส่งมาเป็นข้อความ
+    var t = String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (t) {
+      var yy = parseInt(t[3], 10); if (yy > 2400) yy -= 543;
+      var dt = new Date(yy, parseInt(t[2], 10) - 1, parseInt(t[1], 10), 12, 0, 0, 0);
+      return (dt.getDate() === parseInt(t[1], 10)) ? dt : null;
+    }
     var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})T/);
     if (!m) { var d = new Date(s); return isNaN(d) ? null : d; }
     var y = parseInt(m[1], 10) - 543;
     var mo = parseInt(m[2], 10) - 1;
     var da = parseInt(m[3], 10) + 1; // +7h ที่ 17:00Z ดันข้ามไปวันถัดไปตามเวลาไทย
     return new Date(y, mo, da, 12, 0, 0, 0);
-  // รูปแบบข้อความ 'วัน/เดือน/ปี' (พ.ศ. หรือ ค.ศ.) เช่น '8/12/2569' ที่ชีตส่งมาเป็นข้อความ
-    var t = String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-    if (t) 
-      var yy = parseInt(t[3], 10); if (yy > 2400) yy -= 543;
-      var dt = new Date(yy, parseInt(t[2], 10) - 1, parseInt(t[1], 10), 12, 0, 0, 0);
-      return (dt.getDate() === parseInt(t[1], 10)) ? dt : null;
-    }
+  }
   // today: รับได้ทั้ง Date, 'YYYY-MM-DD' หรือสตริง 17:00Z (พ.ศ.) แบบเดียวกับชีต
   function parseToday(v) {
     if (!v) return new Date();
