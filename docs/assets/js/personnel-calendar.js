@@ -29,6 +29,13 @@
     var da = parseInt(m[3], 10) + 1; // +7h ที่ 17:00Z ดันข้ามไปวันถัดไปตามเวลาไทย
     return new Date(y, mo, da, 12, 0, 0, 0);
   }
+  // รูปแบบข้อความ 'วัน/เดือน/ปี' (พ.ศ. หรือ ค.ศ.) เช่น '8/12/2569' ที่ชีตส่งมาเป็นข้อความ
+    var t = String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (t) {
+      var yy = parseInt(t[3], 10); if (yy > 2400) yy -= 543;
+      var dt = new Date(yy, parseInt(t[2], 10) - 1, parseInt(t[1], 10), 12, 0, 0, 0);
+      return (dt.getDate() === parseInt(t[1], 10)) ? dt : null;
+    }
   // today: รับได้ทั้ง Date, 'YYYY-MM-DD' หรือสตริง 17:00Z (พ.ศ.) แบบเดียวกับชีต
   function parseToday(v) {
     if (!v) return new Date();
