@@ -76,8 +76,16 @@
     return n;
   }
 
+  // วันเริ่มปีงบประมาณปัจจุบัน (1 ต.ค.) ตามวันที่ของเครื่อง
+  function fiscalYearStart(now) {
+    now = now || new Date();
+    var y = now.getMonth() >= 9 ? now.getFullYear() : now.getFullYear() - 1;
+    return new Date(y, 9, 1, 0, 0, 0, 0);
+  }
+
   // สร้างดัชนี: วันที่ -> รายการลาของวันนั้น (แตกช่วงลายาวเป็นรายวัน เฉพาะวันทำการ)
-  function buildIndex(raw, holiSet) {
+  // checkFrom: ตรวจจำนวนวันลาไม่ตรง เฉพาะรายการที่เริ่มลาตั้งแต่วันนี้เป็นต้นไป (ข้อมูลเก่ายังแสดงตามปกติ)
+  function buildIndex(raw, holiSet, checkFrom) {
     var index = {};      // 'YYYY-MM-DD' -> [entry,...]
     var mismatch = [];   // รายการที่จำนวนวันกรอกมือ != วันทำการที่คำนวณได้
     var expanded = 0;
@@ -90,7 +98,7 @@
       var declared = Number(r[6]) || 0;
       if (!name || !s) return;
       var wd = workingDays(s, e, holiSet);
-      if (declared && wd && declared !== wd) {
+      if (declared && wd && declared !== wd && (!checkFrom || s >= checkFrom)) {
         mismatch.push({ row: i + 2, name: name, type: type, from: ymd(s), to: ymd(e), declared: declared, computed: wd });
       }
       var d = new Date(s);
@@ -125,7 +133,7 @@
   // สร้างดัชนีวันที่ + จำนวนกำลังพลรวม ครั้งเดียว แล้วแชร์ให้ทั้งมุมมองรายเดือนและรายวัน
   function build(raw, holidays) {
     var holiSet = toSet(holidays);
-    var built = buildIndex(raw, holiSet);
+    var built = buildIndex(raw, holiSet, fiscalYearStart());
     return { index: built.index, mismatch: built.mismatch, expanded: built.expanded, total: staffCount(raw), holiSet: holiSet };
   }
 
@@ -274,7 +282,7 @@
 
       // ---- คำเตือนข้อมูลไม่สอดคล้อง ----
       if (built.mismatch.length) {
-        var warn = el('div', 'pcal-warn', 'พบ ' + built.mismatch.length + ' รายการที่จำนวนวันลาที่กรอกไม่ตรงกับวันทำการที่คำนวณได้');
+        var warn = el('div', 'pcal-warn', 'พบ ' + built.mismatch.length + ' รายการในปีงบประมาณนี้ที่จำนวนวันลาที่กรอกไม่ตรงกับวันทำการที่คำนวณได้');
         root.appendChild(warn);
       }
 
