@@ -6,18 +6,18 @@ body{font-family:'Sarabun','Noto Sans Thai',sans-serif;background:#EAF3FB;color:
 .header{background:linear-gradient(135deg,#0C447C 0%,#1A6BAE 100%);border-radius:14px;padding:14px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .header-left{flex:1}
 .header-title{font-size:17px;font-weight:600;color:#fff;line-height:1.3}
-.header-sub{font-size:12px;color:#B5D4F4;margin-top:3px}
+.header-sub{font-size:12px;color:#E6F1FB;margin-top:3px}
 .ctrl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.ctrl-row label{font-size:12px;color:#B5D4F4}
+.ctrl-row label{font-size:12px;color:#E6F1FB}
 .ctrl-row select{font-size:12px;padding:4px 8px;border:1px solid #3a7bc8;border-radius:6px;background:#1A6BAE;color:#fff}
 .ctrl-row select option{background:#0C447C;color:#fff}
-.ctrl-row button{font-size:12px;padding:4px 12px;border-radius:6px;cursor:pointer;border:1px solid #B5D4F4;background:rgba(255,255,255,0.15);color:#fff}
-.ctrl-row button:hover{background:rgba(255,255,255,0.25)}
+.ctrl-row button{font-size:12px;padding:4px 12px;border-radius:6px;cursor:pointer;border:1px solid #B5D4F4;background:#0C447C;color:#fff}
+.ctrl-row button:hover{background:#0A3866}
 .header-right{display:flex;flex-direction:column;align-items:center;gap:6px}
 .logo-img{width:70px;height:70px;object-fit:contain;border-radius:50%;border:2px solid rgba(255,255,255,0.3)}
 .date-block{text-align:right}
 .date-main{font-size:20px;font-weight:600;color:#fff;line-height:1}
-.date-day{font-size:11px;color:#B5D4F4;margin-top:2px}
+.date-day{font-size:11px;color:#E6F1FB;margin-top:2px}
 
 /* Status bar */
 .status-bar{display:flex;align-items:center;gap:6px;font-size:11px;color:#185FA5;margin-bottom:10px;padding:6px 12px;background:#fff;border-radius:8px;border:1px solid #B5D4F4}
@@ -27,7 +27,7 @@ body{font-family:'Sarabun','Noto Sans Thai',sans-serif;background:#EAF3FB;color:
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
 /* Metric cards */
-.mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.mrow{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
 .mc{background:#fff;border:1px solid #B5D4F4;border-radius:10px;padding:11px 14px}
 .mc-lbl{font-size:11px;color:#185FA5;margin-bottom:2px}
 .mc-val{font-size:26px;font-weight:600;color:#0C447C;line-height:1.1}
@@ -36,8 +36,8 @@ body{font-family:'Sarabun','Noto Sans Thai',sans-serif;background:#EAF3FB;color:
 .mc-alert .mc-val{color:#791F1F}
 .mc-alert .mc-lbl,.mc-alert .mc-sub{color:#A32D2D}
 
-/* Leave cards grid — 5 columns */
-.lrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+/* Leave cards grid — มือถือ 2 คอลัมน์, แท็บเล็ต 3, จอใหญ่ 5 (ดู @media ท้ายไฟล์) */
+.lrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .lcard{background:#fff;border:1px solid #B5D4F4;border-radius:10px;padding:10px 12px}
 .lcard-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .lcard-type{font-size:10px;font-weight:500;color:#185FA5;text-transform:uppercase;letter-spacing:.04em}
@@ -53,7 +53,7 @@ body{font-family:'Sarabun','Noto Sans Thai',sans-serif;background:#EAF3FB;color:
 .name-darkred{color:#791F1F;font-weight:600} /* มาสาย top3 — แดงเข้ม */
 
 /* Top3 section */
-.top3-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.top3-wrap{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px}
 .top3-card{background:#fff;border:1px solid #B5D4F4;border-radius:10px;padding:10px 12px}
 .top3-hdr{font-size:10px;font-weight:500;color:#185FA5;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
 .top3-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12px}
@@ -84,8 +84,8 @@ tr:hover td{background:#F4F9FF}
 .type-late{color:#791F1F;font-weight:600}
 
 /* Tabs */
-.tab-bar{display:flex;gap:6px;margin-bottom:10px}
-.tab-btn{font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px 8px 0 0;border:1px solid #B5D4F4;border-bottom:none;background:#fff;color:#185FA5;cursor:pointer}
+.tab-bar{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab-btn{flex-shrink:0;white-space:nowrap;font-size:13px;font-weight:500;padding:8px 16px;border-radius:8px 8px 0 0;border:1px solid #B5D4F4;border-bottom:none;background:#fff;color:#185FA5;cursor:pointer}
 .tab-btn:hover{background:#F4F9FF}
 .tab-btn.active{background:#0C447C;color:#fff;border-color:#0C447C}
 .ics-btn{font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid #B5D4F4;background:#E6F1FB;color:#0C447C}
@@ -132,3 +132,13 @@ td .dr-pill{white-space:normal}
 .loading-overlay{text-align:center;padding:40px;color:#185FA5;font-size:13px;background:#fff;border-radius:10px;border:1px solid #B5D4F4;margin-bottom:10px}
 .footer{text-align:center;font-size:11px;color:#185FA5;margin-top:12px;padding-top:8px;border-top:1px solid #B5D4F4}
 .divider{border:none;border-top:1.5px solid #B5D4F4;margin:12px 0}
+
+/* ── Responsive (mobile-first): มือถือใช้ค่าข้างบน แล้วขยายคอลัมน์ตามความกว้างจอ ── */
+@media (min-width:640px){
+  .mrow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lrow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .top3-wrap{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+  .lrow{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
